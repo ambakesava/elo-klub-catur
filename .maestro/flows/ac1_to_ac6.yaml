@@ -1,0 +1,51 @@
+appId: com.kesava.elo_klub_catur
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "(?s).*Klasemen Klub.*"
+    timeout: 15000
+- tapOn: "(?s).*Pemain\nTab 3 of 3.*"
+- tapOn: "(?s).*Masukkan nama pemain.*"
+- inputText: "Andi"
+- hideKeyboard
+- tapOn: "(?s).*Simpan Pemain.*"
+- assertVisible: "(?s).*Andi.*"
+- assertVisible: "(?s).*1200.*"
+- tapOn: "(?s).*Masukkan nama pemain.*"
+- inputText: "Budi"
+- hideKeyboard
+- tapOn: "(?s).*Simpan Pemain.*"
+- assertVisible: "(?s).*Budi.*"
+- takeScreenshot: .builder/artifacts/test/android/01_players_added
+- tapOn: "(?s).*Catat Laga\nTab 2 of 3.*"
+- tapOn: "(?s).*Pilih pemain Putih.*"
+- tapOn: "(?s).*Andi.*"
+- tapOn: "(?s).*Pilih pemain Hitam.*"
+- tapOn: "(?s).*Budi.*"
+- takeScreenshot: .builder/artifacts/test/android/02_record_match
+- tapOn: "(?s).*Simpan Pertandingan.*"
+- tapOn: "(?s).*Klasemen\nTab 1 of 3.*"
+- extendedWaitUntil:
+    visible: "(?s).*1220.*"
+    timeout: 10000
+- assertVisible: "(?s).*Andi.*"
+- assertVisible: "(?s).*Budi.*"
+- assertVisible: "(?s).*1180.*"
+- takeScreenshot: .builder/artifacts/test/android/03_standings_after_match
+- tapOn: "(?s).*Andi.*"
+- extendedWaitUntil:
+    visible: "(?s).*Grafik Perubahan Rating.*"
+    timeout: 10000
+- assertVisible: "(?s).*\\+20.*"
+- takeScreenshot: .builder/artifacts/test/android/04_player_detail_chart
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: "(?s).*1220.*"
+    timeout: 15000
+- assertVisible: "(?s).*Andi.*"
+- assertVisible: "(?s).*Budi.*"
+- assertVisible: "(?s).*1180.*"
+- takeScreenshot: .builder/artifacts/test/android/05_after_cold_restart

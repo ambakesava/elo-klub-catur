@@ -1,0 +1,121 @@
+{
+  "cut": "2026-12-11",
+  "rounding": "dart_num_round_half_away_from_zero",
+  "fixtures": [
+    {
+      "id": "FX-1",
+      "ac": "AC-1",
+      "description": "New player starts at 1200 rating, 0 games, K=40, and persists across restart",
+      "input": {
+        "player_name": "Andi"
+      },
+      "expected": {
+        "rating": 1200,
+        "games_played": 0,
+        "k_factor": 40,
+        "persists_after_restart": true
+      }
+    },
+    {
+      "id": "FX-2",
+      "ac": "AC-2",
+      "description": "Equal rating 1200 vs 1200, White (A) wins, K=40",
+      "input": {
+        "white": { "name": "Andi", "rating": 1200, "games_played": 0 },
+        "black": { "name": "Budi", "rating": 1200, "games_played": 0 },
+        "result": "white_win"
+      },
+      "expected": {
+        "white_k": 40,
+        "black_k": 40,
+        "white_rating_after": 1220,
+        "white_delta": 20,
+        "black_rating_after": 1180,
+        "black_delta": -20
+      }
+    },
+    {
+      "id": "FX-3",
+      "ac": "AC-3",
+      "description": "Unequal rating 1400 vs 1200, draw, K=40",
+      "input": {
+        "white": { "name": "Andi", "rating": 1400, "games_played": 0 },
+        "black": { "name": "Budi", "rating": 1200, "games_played": 0 },
+        "result": "draw"
+      },
+      "expected": {
+        "white_k": 40,
+        "black_k": 40,
+        "white_rating_after": 1390,
+        "white_delta": -10,
+        "black_rating_after": 1210,
+        "black_delta": 10
+      }
+    },
+    {
+      "id": "FX-4a",
+      "ac": "AC-4",
+      "description": "K-factor boundary: 29 pre-match games uses K=40, 30 pre-match games uses K=20",
+      "input": {
+        "white": { "name": "Candra", "rating": 1200, "games_played": 29 },
+        "black": { "name": "Dedi", "rating": 1200, "games_played": 30 },
+        "result": "white_win"
+      },
+      "expected": {
+        "white_k": 40,
+        "black_k": 20,
+        "white_rating_after": 1220,
+        "white_delta": 20,
+        "white_games_after": 30,
+        "white_next_k": 20,
+        "black_rating_after": 1190,
+        "black_delta": -10,
+        "black_games_after": 31
+      }
+    },
+    {
+      "id": "FX-4b",
+      "ac": "AC-4",
+      "description": "Self-match rejected at domain layer with zero DB mutation",
+      "input": {
+        "white_player_id": 1,
+        "black_player_id": 1,
+        "result": "white_win"
+      },
+      "expected": {
+        "rejected": true,
+        "matches_inserted": 0,
+        "rating_changed": false
+      }
+    },
+    {
+      "id": "FX-5",
+      "ac": "AC-5",
+      "description": "Standings sort by rating DESC, games_played DESC, name ASC",
+      "input": {
+        "players": [
+          { "name": "Dedi", "rating": 1200, "games_played": 2 },
+          { "name": "Budi", "rating": 1200, "games_played": 10 },
+          { "name": "Candra", "rating": 1250, "games_played": 5 },
+          { "name": "Andi", "rating": 1200, "games_played": 2 }
+        ]
+      },
+      "expected": {
+        "ordered_names": ["Candra", "Budi", "Andi", "Dedi"]
+      }
+    },
+    {
+      "id": "FX-6",
+      "ac": "AC-6",
+      "description": "Player detail history rows and bonus rating chart points match match deltas",
+      "input": {
+        "initial_rating": 1200,
+        "deltas": [20, -10]
+      },
+      "expected": {
+        "history_count": 2,
+        "chart_points": [1200, 1220, 1210]
+      }
+    }
+  ]
+}

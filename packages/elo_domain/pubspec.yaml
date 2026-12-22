@@ -1,0 +1,10 @@
+name: elo_domain
+description: Pure-Dart Elo rating domain engine and repository contract for Rating Elo Klub Catur (Cut 2026-12-11).
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dev_dependencies:
+  test: ^1.25.0

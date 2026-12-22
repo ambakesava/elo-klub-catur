@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mobile App Builder HUD</title>
+<style>
+  :root { --bg:#080c14; --panel:#0f1624; --line:#1e2b45; --text:#e6eefc; --muted:#7f93b8; --neon:#38bdf8; --green:#22c55e; --yellow:#facc15; --red:#ef4444; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter,system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:16px 24px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+  .badge { padding:4px 10px; border-radius:999px; font-size:12px; border:1px solid var(--line); color:var(--neon); }
+  main { padding:20px 24px; display:grid; gap:16px; max-width:1400px; margin:0 auto; }
+  .stepper { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+  .step { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .step.running { border-color:var(--neon); box-shadow:0 0 12px rgba(56,189,248,.25); }
+  .step.done { border-color:var(--green); }
+  .step.waiting_approval { border-color:var(--yellow); }
+  .step.failed { border-color:var(--red); }
+  .bar { height:6px; background:#1a2438; border-radius:999px; overflow:hidden; margin-top:8px; }
+  .bar > i { display:block; height:100%; background:var(--neon); transition:width .3s; }
+  .step.done .bar > i { background:var(--green); }
+  .banner { background:#3a2f0b; border:1px solid var(--yellow); color:#fef08a; padding:12px 16px; border-radius:10px; display:none; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .current-msg { font-size:20px; font-weight:600; color:var(--neon); }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; }
+  .tab { background:var(--panel); border:1px solid var(--line); color:var(--muted); padding:8px 14px; border-radius:8px; cursor:pointer; }
+  .tab.active { color:var(--text); border-color:var(--neon); }
+  .screens { display:flex; gap:16px; flex-wrap:wrap; }
+  .phone { width:260px; background:#05080f; border:1px solid var(--line); border-radius:16px; padding:10px; }
+  .phone iframe { width:390px; height:844px; transform:scale(.61); transform-origin:top left; border:0; background:#fff; border-radius:12px; }
+  .frame-wrap { width:238px; height:515px; overflow:hidden; border-radius:10px; }
+  pre { background:#05080f; padding:12px; border-radius:8px; overflow:auto; max-height:320px; font-size:12px; color:#cbd5e1; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th,td { padding:8px; border-bottom:1px solid var(--line); text-align:left; }
+  .grid2 { display:grid; grid-template-columns:2fr 1fr; gap:16px; }
+  @media (max-width:900px){ .stepper{grid-template-columns:1fr;} .grid2{grid-template-columns:1fr;} }
+  .ev-error { color:var(--red); } .ev-warn { color:var(--yellow); } .ev-info { color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h2 id="appName" style="margin:0">Mobile App Builder</h2>
+    <div id="appPrompt" style="color:var(--muted);font-size:13px"></div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <span class="badge" id="appPlat">android</span>
+    <span class="badge" id="sseState">SSE: connecting</span>
+    <span class="badge" id="updatedAt">-</span>
+  </div>
+</header>
+<main>
+  <div id="approvalBanner" class="banner">Menunggu persetujuan kamu di chat</div>
+  <div class="stepper" id="stepper"></div>
+  <div class="card"><div style="font-size:12px;color:var(--muted)">Aktivitas sekarang</div><div class="current-msg" id="currentMsg">-</div></div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('design')">Desain</button>
+    <button class="tab" onclick="showTab('compare')">Desain vs Hasil</button>
+    <button class="tab" onclick="showTab('prd')">PRD</button>
+    <button class="tab" onclick="showTab('tests')">Tes & Issue</button>
+    <button class="tab" onclick="showTab('git')">Git & Output</button>
+  </div>
+  <div class="grid2">
+    <div class="card" id="tabBody"></div>
+    <div style="display:grid;gap:16px">
+      <div class="card" id="livePanel" style="display:none"><h4 style="margin-top:0">Live View Android</h4><img id="liveImg" style="width:100%;border-radius:12px" /></div>
+      <div class="card"><h4 style="margin-top:0">Log Terminal</h4><pre id="logOut">(belum ada log)</pre></div>
+      <div class="card"><h4 style="margin-top:0">Timeline Event</h4><div id="events" style="max-height:260px;overflow:auto;font-size:12px"></div></div>
+    </div>
+  </div>
+</main>
+<script>
+let state = { status: null, events: [], tab: 'design', screens: [], prd: '', git: [] };
+function showTab(t){ state.tab = t; document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active', b.textContent.toLowerCase().includes(t==='compare'?'hasil':t==='tests'?'tes':t))); renderTab(); }
+function md(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/^### (.*)/gm,'<h4>$1</h4>').replace(/^## (.*)/gm,'<h3>$1</h3>').replace(/^# (.*)/gm,'<h2>$1</h2>').replace(/^- (.*)/gm,'<li>$1</li>').replace(/\n/g,'<br/>'); }
+async function refresh(areas=['status','design','docs','log']){
+  const r = await fetch('/api/status'); const d = await r.json();
+  state.status = d.status; state.events = d.events || [];
+  if (areas.includes('design')) { try { const sr = await fetch('/files/design/index.json'); if (sr.ok) state.screens = await sr.json(); } catch {} }
+  if (areas.includes('docs')) { try { const pr = await fetch('/files/docs/PRD.md'); if (pr.ok) state.prd = await pr.text(); } catch {} }
+  if (state.status?.current?.log) { try { const lr = await fetch('/api/log?path='+encodeURIComponent(state.status.current.log)); if (lr.ok) document.getElementById('logOut').textContent = await lr.text(); } catch {} }
+  try { const gr = await fetch('/api/git'); if (gr.ok) state.git = await gr.json(); } catch {}
+  render();
+}
+function render(){
+  const s = state.status; if (!s) return;
+  document.getElementById('appName').textContent = s.app.name;
+  document.getElementById('appPrompt').textContent = s.app.prompt;
+  document.getElementById('appPlat').textContent = (s.app.platforms||[]).join(', ');
+  document.getElementById('updatedAt').textContent = new Date(s.updatedAt).toLocaleTimeString();
+  document.getElementById('currentMsg').textContent = s.current?.message || 'Siap';
+  document.getElementById('approvalBanner').style.display = s.stages.some(x=>x.status==='waiting_approval') ? 'block' : 'none';
+  document.getElementById('stepper').innerHTML = s.stages.map(st=>`<div class="step ${st.status}"><div style="font-weight:600">${st.title}</div><div style="font-size:12px;color:var(--muted)">${st.status} (${st.progress}%)</div><div class="bar"><i style="width:${st.progress}%"></i></div></div>`).join('');
+  document.getElementById('events').innerHTML = [...state.events].reverse().map(e=>`<div class="ev-${e.level||'info'}">[${(e.t||'').slice(11,19)}] (${e.stage||''}) ${e.msg||''}</div>`).join('');
+  renderTab();
+}
+function renderTab(){
+  const el = document.getElementById('tabBody');
+  const s = state.status || { tests:[], issues:[], outputs:[] };
+  if (state.tab === 'design') {
+    el.innerHTML = state.screens.length ? `<div class="screens">${state.screens.map(sc=>`<div class="phone"><div style="font-size:13px;margin-bottom:6px">${sc.title}</div><div class="frame-wrap"><iframe src="/files/design/screens/${sc.id}.html?t=${Date.now()}"></iframe></div></div>`).join('')}</div>` : '<div style="color:var(--muted)">Belum ada layar desain di design/index.json.</div>';
+  } else if (state.tab === 'compare') {
+    el.innerHTML = state.screens.length ? state.screens.map(sc=>`<div style="margin-bottom:16px"><h4>${sc.title}</h4><div style="display:flex;gap:12px"><img src="/files/design/png/${sc.id}.png" style="width:200px;border-radius:8px" onerror="this.style.display='none'" /><img src="/files/.builder/artifacts/build/android/${sc.id}.png" style="width:200px;border-radius:8px" onerror="this.style.display='none'" /></div></div>`).join('') : '<div style="color:var(--muted)">Belum ada perbandingan.</div>';
+  } else if (state.tab === 'prd') {
+    el.innerHTML = state.prd ? md(state.prd) : '<div style="color:var(--muted)">PRD belum tersedia.</div>';
+  } else if (state.tab === 'tests') {
+    el.innerHTML = `<h4>Hasil Tes</h4><table><tr><th>Flow</th><th>Status</th></tr>${(s.tests||[]).map(t=>`<tr><td>${t.flow}</td><td>${t.status}</td></tr>`).join('')}</table><h4>Issues</h4>${(s.issues||[]).map(i=>`<div><b>${i.id}</b> [${i.status}] ${i.title}</div>`).join('') || '<div style="color:var(--muted)">Belum ada issue.</div>'}`;
+  } else {
+    el.innerHTML = `<h4>Outputs</h4>${(s.outputs||[]).map(o=>`<div>• <a style="color:var(--neon)" href="/files/${o.url}" target="_blank">${o.title}</a> (${o.type})</div>`).join('') || '<div style="color:var(--muted)">Belum ada output.</div>'}<h4>Commits</h4>${(state.git||[]).map(c=>`<div style="font-size:12px"><code>${c.hash}</code> ${c.subject}</div>`).join('')}`;
+  }
+}
+setInterval(() => {
+  const img = document.getElementById('liveImg');
+  const test = new Image();
+  test.onload = () => { document.getElementById('livePanel').style.display='block'; img.src = test.src; };
+  test.src = '/files/.builder/artifacts/live/android.png?t=' + Date.now();
+}, 3000);
+function connectSSE(){
+  const es = new EventSource('/events');
+  es.onopen = () => document.getElementById('sseState').textContent = 'SSE: connected';
+  es.addEventListener('update', (e) => { const d = JSON.parse(e.data); refresh(d.areas); });
+  es.onerror = () => { document.getElementById('sseState').textContent = 'SSE: polling'; es.close(); setInterval(()=>refresh(), 3000); };
+}
+refresh(); connectSSE();
+</script>
+</body>
+</html>

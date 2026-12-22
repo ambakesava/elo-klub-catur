@@ -1,0 +1,91 @@
+{
+  "app": {
+    "name": "Rating Elo Klub Catur",
+    "slug": "elo-klub-catur",
+    "platforms": [
+      "android"
+    ],
+    "prompt": "Aplikasi Rating Elo Klub Catur offline Android"
+  },
+  "current": {
+    "stage": "fix",
+    "status": "done",
+    "message": "Semua gate terpenuhi, tidak ada bug kritis tersisa",
+    "log": ".builder/logs/build-android.log"
+  },
+  "stages": [
+    {
+      "id": "intake",
+      "title": "Prompt & Brief",
+      "status": "done",
+      "progress": 100,
+      "endedAt": "2026-12-11T08:24:15.586Z"
+    },
+    {
+      "id": "design",
+      "title": "PRD & Desain UI",
+      "status": "done",
+      "progress": 100,
+      "startedAt": "2026-12-11T08:24:15.654Z",
+      "endedAt": "2026-12-11T09:33:08.046Z"
+    },
+    {
+      "id": "build",
+      "title": "Bangun Produk",
+      "status": "done",
+      "progress": 100,
+      "startedAt": "2026-12-11T09:33:08.083Z",
+      "endedAt": "2026-12-11T12:48:45.253Z"
+    },
+    {
+      "id": "test",
+      "title": "E2E Testing",
+      "status": "done",
+      "progress": 100,
+      "startedAt": "2026-12-11T12:48:45.303Z",
+      "endedAt": "2026-12-11T12:54:38.728Z"
+    },
+    {
+      "id": "fix",
+      "title": "Fix Issue",
+      "status": "done",
+      "progress": 100,
+      "endedAt": "2026-12-11T12:54:38.824Z"
+    }
+  ],
+  "outputs": [
+    {
+      "type": "prd",
+      "title": "PRD",
+      "url": "docs/PRD.md",
+      "at": "2026-12-11T08:24:15.611Z"
+    },
+    {
+      "type": "design",
+      "title": "Desain UI (4 layar)",
+      "url": "design/",
+      "at": "2026-12-11T08:25:38.561Z"
+    },
+    {
+      "type": "app",
+      "title": "Build android",
+      "url": "app/build/app/outputs/flutter-apk/app-debug.apk",
+      "at": "2026-12-11T12:48:45.197Z"
+    },
+    {
+      "type": "test",
+      "title": "Maestro E2E AC-1..AC-6",
+      "url": ".maestro/flows/ac1_to_ac6.yaml",
+      "at": "2026-12-11T12:54:38.911Z"
+    },
+    {
+      "type": "test",
+      "title": "Screenshots Android",
+      "url": ".builder/artifacts/test/android",
+      "at": "2026-12-11T12:54:38.996Z"
+    }
+  ],
+  "tests": [],
+  "issues": [],
+  "updatedAt": "2026-12-11T12:54:38.998Z"
+}

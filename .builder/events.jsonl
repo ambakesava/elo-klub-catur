@@ -1,0 +1,16 @@
+{"t":"2026-12-11T08:24:15.545Z","stage":"intake","level":"info","msg":"Project Rating Elo Klub Catur dibuat (android)"}
+{"t":"2026-12-11T08:24:15.586Z","stage":"intake","level":"info","msg":"Brief dan Cut PRD 2026-12-11 disetujui (lokal offline)"}
+{"t":"2026-12-11T08:24:15.611Z","stage":"intake","level":"info","msg":"Hasil baru: PRD"}
+{"t":"2026-12-11T08:24:15.654Z","stage":"design","level":"info","msg":"Menunggu desain 4 layar dari figma bro"}
+{"t":"2026-12-11T08:25:38.561Z","stage":"design","level":"info","msg":"Hasil baru: Desain UI (4 layar)"}
+{"t":"2026-12-11T08:25:38.588Z","stage":"design","level":"info","msg":"4 layar HTML & PNG selesai, menunggu persetujuan Gerbang 1"}
+{"t":"2026-12-11T09:33:08.057Z","stage":"design","level":"info","msg":"Gerbang 1 disetujui user"}
+{"t":"2026-12-11T09:33:08.083Z","stage":"build","level":"info","msg":"Source Flutter, unit test FX-1..FX-6, dan Maestro flows selesai; menunggu KAILASH-LOQ online"}
+{"t":"2026-12-11T12:42:44.968Z","stage":"build","level":"info","msg":"Menjalankan flutter pub get, analyze, test, dan build APK"}
+{"t":"2026-12-11T12:48:45.198Z","stage":"build","level":"info","msg":"Hasil baru: Build android"}
+{"t":"2026-12-11T12:48:45.254Z","stage":"build","level":"info","msg":"APK debug selesai, 7/7 flutter test SQLite PASS"}
+{"t":"2026-12-11T12:48:45.304Z","stage":"test","level":"info","msg":"Menyiapkan Android Emulator Pixel_8_API_35 untuk E2E Maestro"}
+{"t":"2026-12-11T12:54:38.730Z","stage":"test","level":"info","msg":"E2E Maestro PASS (Pixel_8_API_35): AC-1..AC-6 + cold restart SQLite + 5 screenshots"}
+{"t":"2026-12-11T12:54:38.825Z","stage":"fix","level":"info","msg":"Semua gate terpenuhi, tidak ada bug kritis tersisa"}
+{"t":"2026-12-11T12:54:38.912Z","stage":"fix","level":"info","msg":"Hasil baru: Maestro E2E AC-1..AC-6"}
+{"t":"2026-12-11T12:54:38.997Z","stage":"fix","level":"info","msg":"Hasil baru: Screenshots Android"}

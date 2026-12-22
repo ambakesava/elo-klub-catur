@@ -1,0 +1,22 @@
+[
+  {
+    "id": "standings",
+    "title": "Klasemen",
+    "order": 1
+  },
+  {
+    "id": "record-match",
+    "title": "Catat Pertandingan",
+    "order": 2
+  },
+  {
+    "id": "players",
+    "title": "Data Pemain",
+    "order": 3
+  },
+  {
+    "id": "player-detail",
+    "title": "Detail & Grafik Pemain",
+    "order": 4
+  }
+]

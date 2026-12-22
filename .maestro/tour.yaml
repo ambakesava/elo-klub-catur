@@ -1,0 +1,8 @@
+appId: com.kesava.elo_klub_catur
+---
+- launchApp
+- takeScreenshot: .builder/artifacts/build/android/standings
+- tapOn: "Pemain"
+- takeScreenshot: .builder/artifacts/build/android/players
+- tapOn: "Catat Laga"
+- takeScreenshot: .builder/artifacts/build/android/record-match
